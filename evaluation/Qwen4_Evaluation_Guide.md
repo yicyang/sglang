@@ -171,6 +171,10 @@ Target model: [sammysun0711/Qwen3.5-35B-A3B-PTPC-FP8](https://huggingface.co/sam
 At TP2 the launcher overlaps the prefill all-reduces with compute over SDMA through mori (install it as for
 Qwen3.8 below; without mori the all-reduce runs, with a warning; `SGLANG_QWEN4_SP_SDMA_RS=0` turns it off)
 and selects the FlyDSL GDN decode (`--linear-attn-decode-backend aiter`).
+In decode it fuses each layer-boundary all-reduce with the residual add and RMSNorm
+(`--enable-aiter-allreduce-fusion --disable-aiter-allreduce-fusion-in-prefill`); `SGLANG_LAMPORT_TP2_AR=1` runs
+batches of up to 2 tokens (`SGLANG_LAMPORT_TP2_AR_MAX_TOKENS`) as aiter's TP2 Lamport one-shot kernel (an aiter without it
+keeps the custom fused all-reduce, with a warning).
 
 
 

@@ -29,6 +29,10 @@ export USE_AITER_COMM=1
 
 export TVM_FFI_DISABLE_TORCH_C_DLPACK=1 # pip uninstall torch-c-dlpack-ext
 
+# Decode layer boundaries: all-reduce + residual add + RMSNorm in one kernel (aiter Lamport
+# one-shot for batches of up to 2 tokens at TP2); prefill keeps the SDMA path below.
+export SGLANG_LAMPORT_TP2_AR="${SGLANG_LAMPORT_TP2_AR:-1}"
+
 # mori for the SDMA all-reduce overlap of large prefills (SGLANG_QWEN4_SP_SDMA_RS=0 turns it off);
 # without mori the all-reduce runs, with a warning.
 export MORI_ENABLE_SDMA="${MORI_ENABLE_SDMA:-1}"
@@ -64,6 +68,8 @@ model="${MODEL_PATH:-/models/Qwen3.5-35B-A3B-PTPC-FP8/}"
   --enable-strict-thinking \
   --kv-cache-dtype fp8_e4m3 \
   --disable-radix-cache \
+  --enable-aiter-allreduce-fusion \
+  --disable-aiter-allreduce-fusion-in-prefill \
   --watchdog-timeout 1200 \
   2>&1 | tee "${LOG_FILE:-${ROOT}/logs/server/qwen3.5-35B-fp8_tp2_disable_prefix_cache.log}"
   # --linear-attn-backend aiter \

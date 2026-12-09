@@ -334,6 +334,12 @@ class Envs:
     SGLANG_QWEN4_SP_SDMA_RS_CHUNKS = EnvInt(None)
     # Attention / GDN input AG: the input projection consumes each peer's block as it lands.
     SGLANG_QWEN4_SP_SDMA_AG = EnvBool(True)
+    # TP2 on ROCm: decode-sized fused AR+RMSNorm uses aiter's
+    # Lamport one-shot kernel (push to the peer, poll local memory, no barrier).
+    SGLANG_LAMPORT_TP2_AR = EnvBool(False)
+    # Largest decode batch (tokens) that takes the Lamport kernel; bigger ones keep the
+    # aiter custom fused all-reduce (Lamport is even at 3 tokens and slower from 4).
+    SGLANG_LAMPORT_TP2_AR_MAX_TOKENS = EnvInt(2)
     # MoE input AG: combine / norm / mix run in row ranges, each pushed as soon as it is mixed.
     SGLANG_QWEN4_SP_SDMA_AG_MOE = EnvBool(True)
     # Minimum number of row ranges; None picks the measured best (4 at TP2, 2 above).

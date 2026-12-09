@@ -539,6 +539,34 @@ class GroupCoordinator:
         elif self.world_size > 1 and is_hip():
             logger.info("[AR] All-reduce call path: NCCL (custom AR disabled)")
 
+        self.lamport_comm = None
+        if (
+            envs.SGLANG_LAMPORT_TP2_AR.get()
+            and is_hip()
+            and self.world_size == 2
+            and group_name == "tp"
+        ):
+            try:
+                from aiter.dist.device_communicators.lamport_tp2_ar import (
+                    LamportTP2AllReduce,
+                )
+
+                self._lamport_max_tokens = envs.SGLANG_LAMPORT_TP2_AR_MAX_TOKENS.get()
+                self.lamport_comm = LamportTP2AllReduce(
+                    self.cpu_group, self.device, max_tokens=self._lamport_max_tokens
+                )
+                logger.info(
+                    "[AR] TP2 decode fused AR+RMSNorm: aiter Lamport one-shot kernel "
+                    "up to %d tokens",
+                    self._lamport_max_tokens,
+                )
+            except Exception as e:
+                logger.warning(
+                    "[AR] aiter Lamport TP2 all-reduce unavailable (%s); "
+                    "decode keeps the aiter custom fused all-reduce.",
+                    e,
+                )
+
         self.torch_symm_mem_comm: Optional[TorchSymmMemCommunicator] = None
         if self.use_torch_symm_mem_all_reduce and self.world_size > 1:
             self.torch_symm_mem_comm = TorchSymmMemCommunicator(
@@ -819,6 +847,14 @@ class GroupCoordinator:
         eps: float,
     ) -> Optional[Tuple[torch.Tensor, torch.Tensor]]:
         """Attempt fused all-reduce + RMSNorm via custom all-reduce communicator. ROCm/HIP Only"""
+        lamport = getattr(self, "lamport_comm", None)
+        if lamport is not None and lamport.eligible(input_):
+            if not getattr(self, "_lamport_logged", False):
+                self._lamport_logged = True
+                logger.info(
+                    "[AR] TP2 decode fused AR+RMSNorm runs on the Lamport kernel"
+                )
+            return lamport.fused_ar_rms(input_, residual_inp_, weight_, eps)
         ca_comm = self.ca_comm
         if ca_comm is None or getattr(ca_comm, "disabled", True):
             return None
