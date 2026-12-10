@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="250" viewBox="0 0 960 250" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="960" height="250" fill="#ffffff"/>
+  <text x="20" y="28" font-size="17" font-weight="bold">Decode: all-reduce fused with residual add + RMSNorm (each of 80 layer boundaries per step)</text>
+
+  <text x="20" y="72" font-size="14" font-weight="bold">base</text>
+  <rect x="110" y="56" width="150" height="26" fill="#4C78A8"/><text x="185" y="74" fill="#fff" text-anchor="middle">GEMM (o_proj / MoE)</text>
+  <rect x="260" y="56" width="110" height="26" fill="#E45756"/><text x="315" y="74" fill="#fff" text-anchor="middle">all-reduce</text>
+  <rect x="370" y="56" width="150" height="26" fill="#9D9D9D"/><text x="445" y="74" fill="#fff" text-anchor="middle">add + RMSNorm</text>
+  <rect x="520" y="56" width="150" height="26" fill="#4C78A8"/><text x="595" y="74" fill="#fff" text-anchor="middle">next GEMM</text>
+  <text x="690" y="74" fill="#333">2 kernels</text>
+
+  <text x="20" y="132" font-size="14" font-weight="bold">this PR</text>
+  <rect x="110" y="116" width="150" height="26" fill="#4C78A8"/><text x="185" y="134" fill="#fff" text-anchor="middle">GEMM (o_proj / MoE)</text>
+  <rect x="260" y="116" width="150" height="26" fill="#E45756"/><text x="335" y="134" fill="#fff" text-anchor="middle">AR + add + RMSNorm</text>
+  <rect x="410" y="116" width="150" height="26" fill="#4C78A8"/><text x="485" y="134" fill="#fff" text-anchor="middle">next GEMM</text>
+  <text x="690" y="134" fill="#333">1 kernel (aiter 1-stage fused)</text>
+
+  <text x="20" y="184" fill="#333">• The reduced sum is normalized inside the all-reduce kernel, so the separate norm kernel is gone.</text>
+  <text x="20" y="204" fill="#333">• Prefill keeps its own path (--disable-aiter-allreduce-fusion-in-prefill).</text>
+  <text x="20" y="224" fill="#333">• Measured decode step (C1 5000/100 trace): 4.69 ms → 4.25 ms; C1 TPOT 3.90 → 3.62 ms.</text>
+</svg>

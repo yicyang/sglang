@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="300" viewBox="0 0 1010 300" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1010" height="300" fill="#ffffff"/>
+  <text x="20" y="28" font-size="17" font-weight="bold">Making the SDMA wait replayable in a CUDA graph</text>
+
+  <text x="20" y="66" font-size="14" font-weight="bold">eager SDMA path (#118)</text>
+  <rect x="20" y="78" width="420" height="72" rx="6" fill="#fdecea" stroke="#E45756"/>
+  <text x="34" y="100">host keeps counter N, launches  wait(expected = N + 1)</text>
+  <text x="34" y="120">a captured graph freezes "N + 1" in the kernel arguments</text>
+  <text x="34" y="140" fill="#E45756">→ the 2nd replay waits for a count that already passed</text>
+
+  <text x="500" y="66" font-size="14" font-weight="bold">this PR</text>
+  <rect x="500" y="78" width="490" height="72" rx="6" fill="#eaf5ea" stroke="#54A24B"/>
+  <text x="514" y="100">base[0] lives in GPU memory; kernels wait for base[0] + offset</text>
+  <text x="514" y="120">offset = push index inside this forward (fixed per shape)</text>
+  <text x="514" y="140" fill="#2e7d32">→ end of forward: base += pushes (on the stream, captured too)</text>
+
+  <text x="20" y="190" font-size="14" font-weight="bold">replay timeline</text>
+  <g font-size="12">
+    <rect x="20" y="204" width="280" height="30" fill="#4C78A8"/><text x="160" y="223" fill="#fff" text-anchor="middle">replay 1: wait base+1 … base+160</text>
+    <rect x="300" y="204" width="90" height="30" fill="#54A24B"/><text x="345" y="223" fill="#fff" text-anchor="middle">base += 160</text>
+    <rect x="390" y="204" width="280" height="30" fill="#4C78A8"/><text x="530" y="223" fill="#fff" text-anchor="middle">replay 2: same kernels, new base</text>
+    <rect x="670" y="204" width="90" height="30" fill="#54A24B"/><text x="715" y="223" fill="#fff" text-anchor="middle">base += 160</text>
+    <text x="770" y="223" fill="#555">…</text>
+  </g>
+  <text x="20" y="262" fill="#333">160 = 80 all-reduces × 2 chunks for one forward (5000 tokens). Eager and replayed forwards share the same counter,</text>
+  <text x="20" y="280" fill="#333">and the all-reduce count per forward is even, so every forward starts on receive slot 0.</text>
+</svg>
