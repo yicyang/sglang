@@ -41,7 +41,7 @@
   <text x="560" y="240" fill="#333">• half ½a is sent by the SDMA engine to the peer GPU</text>
   <text x="572" y="256" fill="#333">while the GPU computes half ½b</text>
   <text x="560" y="276" fill="#333">• the MoE of ½a starts as soon as ½a has arrived</text>
-  <text x="560" y="296" fill="#333">• BF16 payload, same numerics as the all-reduce</text>
+  <text x="560" y="296" fill="#333">• BF16 payload: no quantization</text>
   <text x="560" y="316" fill="#333">• graph replay: no per-kernel Python launch gaps</text>
   <line x1="216" y1="262" x2="216" y2="330" stroke="#999"/><text x="120" y="344" fill="#F2A541">exposed: wait for the last chunk ≈ 14 ms per prefill</text>
 
