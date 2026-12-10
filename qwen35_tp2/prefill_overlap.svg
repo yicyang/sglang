@@ -20,7 +20,7 @@
   <line x1="280" y1="112" x2="280" y2="150" stroke="#999"/><text x="285" y="162" fill="#E45756">AR fully exposed: 80 × ~0.43 ms ≈ 35 ms per prefill</text>
 
   <!-- PR -->
-  <text x="20" y="214" font-size="14" font-weight="bold">this PR: breakable prefill CUDA graph + 2-chunk SDMA overlap, FP8 payload (TTFT 108 ms)</text>
+  <text x="20" y="214" font-size="14" font-weight="bold">this PR: breakable prefill CUDA graph + 2-chunk SDMA overlap (TTFT 112 ms)</text>
   <text x="20" y="246" fill="#555">GPU</text>
   <text x="20" y="282" fill="#555">SDMA</text>
   <g>
@@ -41,18 +41,18 @@
   <text x="560" y="240" fill="#333">• half ½a is sent by the SDMA engine to the peer GPU</text>
   <text x="572" y="256" fill="#333">while the GPU computes half ½b</text>
   <text x="560" y="276" fill="#333">• the MoE of ½a starts as soon as ½a has arrived</text>
-  <text x="560" y="296" fill="#333">• each row is sent as FP8 plus a per-row scale: half the bytes</text>
+  <text x="560" y="296" fill="#333">• BF16 payload, same numerics as the all-reduce</text>
   <text x="560" y="316" fill="#333">• graph replay: no per-kernel Python launch gaps</text>
-  <line x1="216" y1="262" x2="216" y2="330" stroke="#999"/><text x="120" y="344" fill="#F2A541">exposed: wait for the last chunk + FP8 pack ≈ 10 ms per prefill</text>
+  <line x1="216" y1="262" x2="216" y2="330" stroke="#999"/><text x="120" y="344" fill="#F2A541">exposed: wait for the last chunk ≈ 14 ms per prefill</text>
 
   <!-- legend -->
   <g font-size="12">
     <rect x="20" y="382" width="14" height="14" fill="#4C78A8"/><text x="40" y="394">attention / GDN</text>
     <rect x="150" y="382" width="14" height="14" fill="#54A24B"/><text x="170" y="394">norm + MoE</text>
     <rect x="265" y="382" width="14" height="14" fill="#E45756"/><text x="285" y="394">CA all-reduce</text>
-    <rect x="385" y="382" width="14" height="14" fill="#B279A2"/><text x="405" y="394">SDMA push (FP8)</text>
+    <rect x="385" y="382" width="14" height="14" fill="#B279A2"/><text x="405" y="394">SDMA push</text>
     <rect x="530" y="382" width="14" height="14" fill="#F2A541"/><text x="550" y="394">exposed wait</text>
     <rect x="640" y="382" width="14" height="14" fill="#eeeeee" stroke="#bbb" stroke-dasharray="3,2"/><text x="660" y="394">GPU idle (host launch)</text>
   </g>
-  <text x="20" y="418" font-size="11" fill="#777">Numbers from MI308X traces and C1 runs of 5000-token prompts; block widths are illustrative.</text>
+  <text x="20" y="418" font-size="11" fill="#777">Numbers from MI308X traces and C1 runs of 5000-token prompts (BF16); block widths are illustrative.</text>
 </svg>
