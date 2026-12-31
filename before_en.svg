@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc" font-family="'Segoe UI','Helvetica Neue',Arial,'Noto Sans',sans-serif">
+  <title id="title">Before: one GDN state per prefill</title>
+  <desc id="desc">A prefill keeps one GDN state near its end. Request 1 hits 0 tokens, request 2 hits 0, request 3 hits 6592.</desc>
+  <rect width="960" height="420" fill="#ffffff"/>
+
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1f2937">Before: one GDN state per prefill</text>
+
+  <g font-size="13" fill="#374151">
+    <rect x="24" y="54" width="22" height="14" rx="3" fill="#86d3a4"/><text x="52" y="66">reused</text>
+    <rect x="134" y="54" width="22" height="14" rx="3" fill="#f6b26b"/><text x="162" y="66">computed</text>
+    <path d="M253 53 l8 8 l-8 8 l-8 -8 z" fill="#6d28d9"/><text x="268" y="66">saved GDN state</text>
+  </g>
+
+  <g font-size="13" fill="#374151" text-anchor="middle">
+    <path d="M130 116 v-8 H557 v8" fill="none" stroke="#6b7280"/>
+    <path d="M560 116 v-8 H910 v8" fill="none" stroke="#6b7280"/>
+    <text x="344" y="101">shared prefix</text>
+    <text x="735" y="101">unique part</text>
+    <g font-size="12" fill="#6b7280">
+      <text x="130" y="132">0</text>
+      <text x="558" y="132">6592</text>
+      <text x="898" y="132">11968</text>
+    </g>
+  </g>
+  <line x1="558.5" y1="138" x2="558.5" y2="384" stroke="#9ca3af" stroke-dasharray="4 4"/>
+
+  <g>
+    <text x="24" y="164" font-size="15" font-weight="700" fill="#1f2937">Request 1</text>
+    <text x="24" y="183" font-size="13" fill="#6b7280">hit 0</text>
+    <rect x="130" y="150" width="780" height="34" rx="4" fill="#f6b26b"/>
+    <text x="344" y="172" font-size="13" fill="#3b2506" text-anchor="middle">one prefill</text>
+    <path d="M907 156 l11 11 l-11 11 l-11 -11 z" fill="#6d28d9" stroke="#fff" stroke-width="1.5"/>
+    <text x="910" y="203" font-size="12" fill="#6d28d9" text-anchor="end">state only near the end</text>
+  </g>
+
+  <g>
+    <text x="24" y="246" font-size="15" font-weight="700" fill="#1f2937">Request 2</text>
+    <text x="24" y="265" font-size="13" font-weight="700" fill="#c2410c">hit 0</text>
+    <rect x="130" y="232" width="780" height="34" rx="4" fill="#f6b26b" stroke="#c2410c" stroke-width="2"/>
+    <text x="340" y="254" font-size="13" fill="#3b2506" text-anchor="middle">KV matches, but no state at 6592: recompute all</text>
+    <path d="M558.5 238 l11 11 l-11 11 l-11 -11 z" fill="#6d28d9" stroke="#fff" stroke-width="1.5"/>
+    <text x="566" y="285" font-size="12" fill="#6d28d9">branch point found, state saved here</text>
+    <text x="130" y="285" font-size="12" font-weight="700" fill="#c2410c">the avoidable miss</text>
+  </g>
+
+  <g>
+    <text x="24" y="328" font-size="15" font-weight="700" fill="#1f2937">Request 3</text>
+    <text x="24" y="347" font-size="13" fill="#15803d">hit 6592</text>
+    <path d="M134 314 H558.5 V348 H134 a4 4 0 0 1 -4 -4 V318 a4 4 0 0 1 4 -4 z" fill="#86d3a4"/>
+    <path d="M558.5 314 H906 a4 4 0 0 1 4 4 V344 a4 4 0 0 1 -4 4 H558.5 z" fill="#f6b26b"/>
+    <text x="344" y="336" font-size="13" fill="#0b3d20" text-anchor="middle">resume from 6592</text>
+    <text x="735" y="336" font-size="13" fill="#3b2506" text-anchor="middle">compute the rest</text>
+    <path d="M907 320 l11 11 l-11 11 l-11 -11 z" fill="#6d28d9" stroke="#fff" stroke-width="1.5"/>
+  </g>
+
+  <text x="24" y="404" font-size="13" fill="#374151">A hit needs KV and a GDN state at the same depth. Example: 12000 input tokens, shared prefix 6592 (64-aligned).</text>
+</svg>

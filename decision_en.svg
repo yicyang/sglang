@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 690" width="960" height="690" role="img" aria-labelledby="title desc" font-family="'Segoe UI','Helvetica Neue',Arial,'Noto Sans',sans-serif">
+  <title id="title">When the scheduler splits a prefill</title>
+  <desc id="desc">A prefill is split only when the option is on, the prefix hit is below 4096 tokens, at least 4096 tokens remain after the cut, and no other request is being chunked.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4b5563"/>
+    </marker>
+  </defs>
+  <rect width="960" height="690" fill="#ffffff"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1f2937">When the scheduler splits a prefill (interval 4096)</text>
+
+  <g fill="none" stroke="#4b5563" stroke-width="1.6">
+    <path d="M330 100 V128" marker-end="url(#arrow)"/>
+    <path d="M330 178 V208" marker-end="url(#arrow)"/>
+    <path d="M330 258 V288" marker-end="url(#arrow)"/>
+    <path d="M330 338 V368" marker-end="url(#arrow)"/>
+    <path d="M330 418 V448" marker-end="url(#arrow)"/>
+    <path d="M330 508 V538" marker-end="url(#arrow)"/>
+    <path d="M330 588 V618" marker-end="url(#arrow)"/>
+    <path d="M490 153 H638" marker-end="url(#arrow)"/>
+    <path d="M490 233 H638" marker-end="url(#arrow)"/>
+    <path d="M490 313 H638" marker-end="url(#arrow)"/>
+    <path d="M490 393 H638" marker-end="url(#arrow)"/>
+    <path d="M170 563 H100 V478 H168" marker-end="url(#arrow)"/>
+  </g>
+
+  <g font-size="13" fill="#4b5563">
+    <text x="340" y="197">yes</text><text x="340" y="277">yes</text><text x="340" y="357">yes</text><text x="340" y="437">yes</text>
+    <text x="340" y="607">no</text>
+    <text x="556" y="146">no</text><text x="556" y="226">no</text><text x="556" y="306">no</text><text x="556" y="386">no</text>
+    <text x="72" y="525">yes</text>
+  </g>
+
+  <g stroke-width="1.6">
+    <rect x="170" y="60" width="320" height="40" rx="20" fill="#f3f4f6" stroke="#6b7280"/>
+    <g fill="#eef2ff" stroke="#6366f1">
+      <rect x="170" y="130" width="320" height="48" rx="8"/>
+      <rect x="170" y="210" width="320" height="48" rx="8"/>
+      <rect x="170" y="290" width="320" height="48" rx="8"/>
+      <rect x="170" y="370" width="320" height="48" rx="8"/>
+      <rect x="170" y="540" width="320" height="48" rx="8"/>
+    </g>
+    <rect x="170" y="450" width="320" height="58" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <rect x="170" y="620" width="320" height="44" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <rect x="640" y="130" width="280" height="208" rx="8" fill="#f3f4f6" stroke="#6b7280"/>
+    <rect x="640" y="364" width="280" height="58" rx="8" fill="#fff7ed" stroke="#c2410c"/>
+  </g>
+
+  <g font-size="15" fill="#1f2937" text-anchor="middle">
+    <text x="330" y="85">request enters prefill</text>
+    <text x="330" y="159">option enabled?</text>
+    <text x="330" y="239">prefix hit below 4096 tokens?</text>
+    <text x="330" y="319">at least 4096 tokens left after the cut?</text>
+    <text x="330" y="399">no other request being chunked?</text>
+    <text x="330" y="475" font-weight="700">prefill to the next multiple of 4096</text>
+    <text x="330" y="496" font-size="13">save the KV and GDN state of this chunk</text>
+    <text x="330" y="569">can the rest be cut again?</text>
+    <text x="330" y="647">prefill the rest</text>
+    <text x="780" y="240">existing behavior</text>
+    <text x="780" y="388">not split</text>
+    <text x="780" y="409" font-size="13">waits if it does not fit in this batch</text>
+  </g>
+</svg>
